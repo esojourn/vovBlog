@@ -2,6 +2,7 @@ import { getAllPosts, getPostBySlug } from '@/lib/posts'
 import { notFound } from 'next/navigation'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import rehypeSlug from 'rehype-slug'
+import remarkGfm from 'remark-gfm'
 import { formatDate, calculateReadingTime } from '@/lib/utils'
 import { extractTocFromMarkdown } from '@/lib/toc'
 import { Calendar, Clock, Tag, FolderOpen, Share2 } from 'lucide-react'
@@ -164,7 +165,7 @@ export default async function BlogPostPage({
 
       {/* 文章内容 + 目录导航（共享字号控制） */}
       <ArticleContent>
-        <MDXRemote source={post.content} options={{ mdxOptions: { rehypePlugins: [rehypeSlug] } }} />
+        <MDXRemote source={post.content} options={{ mdxOptions: { remarkPlugins: [remarkGfm], rehypePlugins: [rehypeSlug] } }} />
       </ArticleContent>
       {tocItems.length > 0 && <TableOfContents items={tocItems} />}
       

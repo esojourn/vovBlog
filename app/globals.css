@@ -307,3 +307,36 @@
   @apply text-primary underline hover:text-primary/80 transition-colors;
 }
 
+
+/* TipTap 编辑器表格样式 */
+.ProseMirror table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  overflow: hidden;
+}
+
+.ProseMirror th,
+.ProseMirror td {
+  @apply border border-border px-2 py-1 align-top;
+  position: relative;
+  min-width: 1em;
+}
+
+.ProseMirror th {
+  @apply bg-muted font-semibold text-left;
+}
+
+.ProseMirror .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  @apply bg-primary/10;
+}
+
+/* 文章页表格：窄屏可横向滚动 */
+.prose:not(.ProseMirror) table {
+  display: block;
+  overflow-x: auto;
+}

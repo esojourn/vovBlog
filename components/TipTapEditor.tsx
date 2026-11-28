@@ -7,7 +7,12 @@ import Image from '@tiptap/extension-image'
 import Link from '@tiptap/extension-link'
 import Placeholder from '@tiptap/extension-placeholder'
 import Highlight from '@tiptap/extension-highlight'
+import Table from '@tiptap/extension-table'
+import TableRow from '@tiptap/extension-table-row'
+import TableHeader from '@tiptap/extension-table-header'
+import TableCell from '@tiptap/extension-table-cell'
 import { Markdown } from 'tiptap-markdown'
+import { tables as turndownTables } from 'turndown-plugin-gfm'
 import { useCallback, useState, useEffect } from 'react'
 import DOMPurify from 'dompurify'
 import { html as beautifyHtml } from 'js-beautify'
@@ -29,6 +34,10 @@ import {
   Highlighter,
   Link as LinkIcon,
   Link2,
+  Table as TableIcon,
+  Rows3,
+  Columns3,
+  Trash2,
 } from 'lucide-react'
 
 hljs.registerLanguage('html', html)
@@ -76,6 +85,9 @@ function htmlToMarkdown(html: string): string {
     codeBlockStyle: 'fenced',
     preformattedCode: true,  // 保留预格式化代码
   })
+
+  // 支持 HTML 表格 → GFM Markdown 表格
+  turndownService.use(turndownTables)
 
   // 添加自定义规则防止过度转义
   // 防止图片 alt 中的方括号被转义
@@ -150,7 +162,8 @@ export default function TipTapEditor({
       ALLOWED_TAGS: [
         'p', 'br', 'img', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
         'strong', 'em', 'u', 's', 'a', 'ul', 'ol', 'li', 'blockquote',
-        'code', 'pre', 'span', 'div', 'mark'  // 添加 mark 标签
+        'code', 'pre', 'span', 'div', 'mark',  // 添加 mark 标签
+        'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td',  // 表格
       ],
       ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'target', 'rel'],
       ALLOW_DATA_ATTR: false,
@@ -566,6 +579,12 @@ export default function TipTapEditor({
       Highlight.configure({
         multicolor: false,  // 统一样式，不保留原颜色
       }),
+      Table.configure({
+        resizable: false,  // Markdown 表格无法保存列宽
+      }),
+      TableRow,
+      TableHeader,
+      TableCell,
       Markdown.configure({
         html: true,                  // 允许 HTML（保留图片上传功能）
         tightLists: true,            // 紧凑列表
@@ -946,6 +965,66 @@ export default function TipTapEditor({
         >
           <Link2 className="w-4 h-4" />
         </button>
+
+        <div className="w-px bg-border mx-1" />
+
+        <button
+          type="button"
+          onClick={() =>
+            editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
+          }
+          className={`p-2 rounded hover:bg-background ${
+            editor.isActive('table') ? 'bg-background' : ''
+          }`}
+          title="插入表格（3×3，含表头）"
+        >
+          <TableIcon className="w-4 h-4" />
+        </button>
+
+        {editor.isActive('table') && (
+          <>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().addRowAfter().run()}
+              className="p-2 rounded hover:bg-background"
+              title="在下方插入行"
+            >
+              <Rows3 className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().addColumnAfter().run()}
+              className="p-2 rounded hover:bg-background"
+              title="在右侧插入列"
+            >
+              <Columns3 className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().deleteRow().run()}
+              className="px-2 py-1 rounded hover:bg-background text-xs"
+              title="删除当前行"
+            >
+              删行
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().deleteColumn().run()}
+              className="px-2 py-1 rounded hover:bg-background text-xs"
+              title="删除当前列"
+            >
+              删列
+            </button>
+            <button
+              type="button"
+              onClick={() => editor.chain().focus().deleteTable().run()}
+              className="p-2 rounded hover:bg-background text-destructive"
+              title="删除表格"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </>
+        )}
 
         <div className="w-px bg-border mx-1" />
 
