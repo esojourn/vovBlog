@@ -11,7 +11,7 @@ export default function PostCard({ post }: PostCardProps) {
   const { readingTime } = post
 
   return (
-    <Link href={`/blog/${post.slug}`}>
+    <Link href={`/blog/${post.slug}`} prefetch={false}>
       <article className="border rounded-lg p-6 hover:shadow-lg transition-shadow bg-card">
         <h2 className="text-2xl font-bold mb-2 hover:text-primary transition-colors">
           {post.title}

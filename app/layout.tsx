@@ -193,6 +193,7 @@ export default async function RootLayout({
                           <span className="mx-2">·</span>
                           <Link
                             href="/blog/guan-yu-wo-men"
+                            prefetch={false}
                             className="hover:text-foreground transition-colors underline"
                           >
                             关于我们

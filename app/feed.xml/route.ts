@@ -1,6 +1,13 @@
+import { connection } from 'next/server'
 import { getAllPosts } from '@/lib/posts'
+import { isStaticPublicDeployment } from '@/lib/publisher-mode'
+
+export const revalidate = false
 
 export async function GET() {
+  // Vercel 随文章重新部署生成 RSS，本地发布仍按请求读取。
+  if (!isStaticPublicDeployment()) await connection()
+
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
   const posts = await getAllPosts(false)
 

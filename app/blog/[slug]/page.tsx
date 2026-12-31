@@ -178,6 +178,7 @@ export default async function BlogPostPage({
       <div className="mt-8">
         <Link
           href="/"
+          prefetch={false}
           className="text-primary hover:underline"
         >
           ← 返回文章列表

@@ -69,13 +69,15 @@ export async function POST(request: NextRequest) {
     const protocol = request.headers.get('x-forwarded-proto') ||
                      (request.url.startsWith('https') ? 'https' : 'http')
 
-    response.cookies.set('admin_session', sessionToken, {
-      httpOnly: true,
-      secure: protocol === 'https', // 只有 HTTPS 时才启用 secure
-      sameSite: 'lax',
-      maxAge: 24 * 60 * 60, // 24小时
+    const options = {
+      secure: protocol === 'https',
+      sameSite: 'lax' as const,
+      maxAge: 24 * 60 * 60,
       path: '/',
-    })
+    }
+    response.cookies.set('admin_session', sessionToken, { ...options, httpOnly: true })
+    // 仅提示浏览器需要检查登录状态，不含会话信息，不用于授权。
+    response.cookies.set('admin_ui', '1', options)
 
     return response
   } catch (error) {

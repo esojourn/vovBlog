@@ -23,7 +23,7 @@ export function LogoImage() {
   const displayAlt = mounted ? altText : 'VovBlog Logo';
 
   return (
-    <Link href="/" className="hover:opacity-80 transition-opacity">
+    <Link href="/" prefetch={false} className="hover:opacity-80 transition-opacity">
       <Image
         key={displaySrc}
         src={displaySrc}

@@ -18,7 +18,7 @@ import {
   SOURCES,
   getDefaultSource,
   type SourceConfig,
-} from '@/lib/source-config'
+} from './source-config'
 
 const SOURCES_FILE = path.join(process.cwd(), 'content', 'sources.json')
 
@@ -63,6 +63,13 @@ export function getMergedSources(): SourceConfig[] {
   const builtinIds = new Set(SOURCES.map(s => s.id))
   const extras = dynamic.filter(s => !builtinIds.has(s.id))
   return [...SOURCES, ...extras]
+}
+
+/** 供构建时的主机重写规则和来源首页使用。 */
+export function getSourceSubdomains(): string[] {
+  return getMergedSources().flatMap(({ subdomain }) =>
+    subdomain && subdomain !== 'www' ? [subdomain] : []
+  )
 }
 
 /**

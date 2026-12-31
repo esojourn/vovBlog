@@ -1,32 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useAdminSession } from './useAdminSession'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
 
 export function CreateButton() {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null)
+  const isAuthenticated = useAdminSession()
 
-  useEffect(() => {
-    // 检查认证状态
-    const checkAuth = async () => {
-      try {
-        const response = await fetch('/api/auth/check')
-        setIsAuthenticated(response.ok)
-      } catch {
-        setIsAuthenticated(false)
-      }
-    }
-
-    checkAuth()
-  }, [])
-
-  // 等待认证状态检查完成
-  if (isAuthenticated === null) {
-    return null
-  }
-
-  // 未认证时不显示
   if (!isAuthenticated) {
     return null
   }

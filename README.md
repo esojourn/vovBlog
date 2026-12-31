@@ -387,21 +387,13 @@ tailscale ip -4
 
 ## 🔐 架构核心：认证和访问控制
 
-VovBlog 使用 Next.js 中间件 (`middleware.ts`) 实现全局认证保护和访问控制：
-
-### 中间件功能
-
-1. **管理页面保护**
-   - 所有 `/admin/*` 路径需要登录
-   - 未登录用户自动重定向到 `/admin/login`
-
-2. **发布端模式控制**
-   - 当 `PUBLISHER_MODE=true` 时，未登录用户无法查看文章内容
-   - 适用于需要付费墙或会员制的场景
-
+1. **管理页面和接口**
+   - `middleware.ts` 只匹配后台、文章管理、上传和微信导入接口。没有会话 Cookie 时，后台页面跳转到 `/admin/login`，相关接口返回 401。
+2. **发布端模式**
+   - `PUBLISHER_MODE=true` 时，首页由服务端按会话决定是否显示文章。`next.config.ts` 将没有会话 Cookie 的文章详情和全文索引请求重定向到 `/unauthorized`。切换模式后请重新构建。
 3. **会话管理**
-   - 基于 Cookie 的会话认证
-   - httpOnly Cookie 防止 XSS 攻击
+   - `admin_session` 使用 HttpOnly。可读的 `admin_ui` 仅提醒浏览器检查会话，让匿名读者跳过 `/api/auth/check`。升级前登录的管理员需重新登录一次才能显示管理按钮。
+   - 当前服务端只检查会话 Cookie 是否非空，未验证其真实性。请将发布端放在受信任的网络内，不宜用作付费内容的访问控制。
 
 ### 认证 API
 
@@ -423,7 +415,8 @@ VovBlog 使用 Next.js 中间件 (`middleware.ts`) 实现全局认证保护和�
 VovBlog 采用 Next.js 16 App Router 架构，以下是关键文件：
 
 **🔐 认证和访问控制：**
-- `/middleware.ts` - Next.js 中间件，处理认证保护和发布模式访问控制
+- `/middleware.ts` - 处理后台和管理接口的访问控制
+- `/next.config.ts` - 公开站子域名重写和发布端阅读限制
 - `/app/admin/login/page.tsx` - 管理员登录页面
 - `/app/api/auth/` - 完整的认证 API 系统
 - `/app/unauthorized/page.tsx` - 未授权访问提示页
@@ -432,7 +425,8 @@ VovBlog 采用 Next.js 16 App Router 架构，以下是关键文件：
 
 ```
 VovBlog/
-├── middleware.ts           # ⭐ Next.js 中间件（认证保护、发布模式）
+├── middleware.ts           # 后台和管理接口访问控制
+├── next.config.ts          # 子域名和发布端路由规则
 ├── app/                    # Next.js App Router
 │   ├── admin/             # 管理后台
 │   │   ├── login/page.tsx # 登录页面
@@ -525,6 +519,24 @@ A: 目前仅支持微信公众号 (mp.weixin.qq.com)。未来可根据需求添�
 
 部署完成后，您的博客将在 `https://your-project.vercel.app` 上线。
 使用自己的域名，指向vercel项目，即可墙内访问。
+
+### 公开站缓存和 CPU 用量
+
+在 Vercel 项目中启用 **Enable access to System Environment Variables**，确保构建时 `VERCEL=1`。将 `NEXT_PUBLIC_SITE_URL` 设为完整主站地址，例如 `https://www.example.org`。公开站的 `PUBLISHER_MODE` 应留空或设为 `false`。
+
+公开站在构建时生成首页、各来源首页和 RSS。子域名由 `next.config.ts` 根据 Host 分发，来源取自 `lib/source-config.ts` 和 `content/sources.json`。文章或来源更新后需要重新部署。自托管和发布端仍按请求读取首页及 RSS，沿用 60 秒的文章缓存。
+
+部署后分别访问主域和不同来源子域，检查文章列表和重复请求的 `x-vercel-cache`。在 Vercel Observability 对比相同时间段内的函数调用数、Active CPU 和 Middleware 请求数。
+
+### 本地回归检查
+
+在已安装依赖和 Playwright Chromium 的独立副本中执行以下命令。每次构建都会替换该副本的 `.next` 目录，避免在运行中的发布端执行。脚本只在回环地址启动临时服务，并使用随机测试密码。
+
+```bash
+export NEXT_PUBLIC_SITE_URL=https://www.example.org
+VERCEL=1 PUBLISHER_MODE=false bun run build && bun scripts/check-rendering.ts public
+PUBLISHER_MODE=true bun run build && bun scripts/check-rendering.ts publisher
+```
 
 ## 🔍 SEO 功能说明
 
